@@ -14,11 +14,11 @@ add_library(${target} INTERFACE)
 
 target_include_directories(${target} INTERFACE include/)
 
-set(test_target scan_tests)
+set(test_target test_scan)
 
-add_executable(${test_target} tests/main.cpp tests/scan_test.cpp)
+add_executable(${test_target} tests/main.cpp tests/scan_test.cpp tests/parse_test.cpp)
 target_link_libraries(${test_target} PRIVATE ${target} GTest::GTest GTest::Main)
 
 # Включаем тестирование
 enable_testing()
-add_test(NAME ${test_target} COMMAND ${PROJECT_NAME}_tests)
+add_test(NAME ${test_target} COMMAND test_${PROJECT_NAME})

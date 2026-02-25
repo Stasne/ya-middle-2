@@ -48,7 +48,6 @@ constexpr bool checkFormatType(std::string_view fmt) {
            (fmt == placeholder::text && IsText_v<T>);
 }
 
-// std::println("TYPE CHECKFAILED. in=<{}> . fmt=<{}>", in, fmt);
 template <ValidType T>
 constexpr std::expected<T, scan_error> parse_value_with_format(std::string_view in, std::string_view fmt) {
     if (!checkFormatType<T>(fmt)) {
@@ -74,7 +73,6 @@ constexpr std::expected<T, scan_error> parse_value_with_format(std::string_view 
         if (ec == std::errc()) {
             return result;
         } else if (ec == std::errc::invalid_argument) {
-            constexpr std::string_view InvalidArgument_text{};
             return std::unexpected(scan_error{std::string("This is not a number: ") + std::string(in)});
         } else if (ec == std::errc::result_out_of_range) {
             return std::unexpected(scan_error{std::string("Value is out of limit: ") + std::string(in) +
@@ -87,9 +85,9 @@ constexpr std::expected<T, scan_error> parse_value_with_format(std::string_view 
     }
     return std::unexpected(scan_error{"Parsing ERROR: wtf was that?"});
 }
-
-constexpr std::expected<std::pair<std::vector<std::string_view>, std::vector<std::string_view>>, scan_error>
-parse_sources(std::string_view in, std::string_view format) {
+using svvec = std::vector<std::string_view>;
+constexpr std::expected<std::pair<svvec, svvec>, scan_error> parse_sources(std::string_view in,
+                                                                           std::string_view format) {
     std::vector<std::string_view> format_parts;  // Части формата между {}
     std::vector<std::string_view> input_parts;
     size_t start = 0;

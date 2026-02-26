@@ -3,12 +3,15 @@
 #include "parse.hpp"
 #include "types.hpp"
 
-namespace stdx {
-
-// замените болванку функции scan на рабочую версию
 template <typename... Ts>
-std::expected<details::scan_result<Ts...>, details::scan_error> scan(std::string_view input, std::string_view format) {
-    return std::unexpected(details::scan_error{"Dumb implementation"});
+using expected_scan_result = std::expected<details::scan_result<Ts...>, details::scan_error>;
+template <typename... Ts>
+    requires(sizeof...(Ts) > 0)
+constexpr expected_scan_result<Ts...> scan(std::string_view input, std::string_view format) {
+    return details::parsing::parse_sources(input, format).and_then([&](const auto &sources) {
+        return details::parsing::parse_inputs<Ts...>(sources, std::index_sequence_for<Ts...>{})
+            .transform([&](auto &&res) {
+                return details::scan_result<std::remove_cv_t<Ts>...>{std::forward<decltype(res)>(res)};
+            });
+    });
 }
-
-} // namespace stdx

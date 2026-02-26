@@ -7,13 +7,15 @@ namespace details {
 struct scan_error {
     std::string message;
 };
+struct parse_error {
+    std::string_view input;
+    std::string_view message;
+};
 
 // Шаблонный класс для хранения результатов успешного сканирования
 
 template <typename... Ts>
 struct scan_result {
-    scan_result(std::tuple<Ts...> tuppey) : args(tuppey) {}
-    scan_result(Ts &&...ins) { args = std::tuple<Ts...>(ins...); }
     std::tuple<Ts...> args;
     auto values() const { return args; }
 };
